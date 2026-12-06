@@ -4,3 +4,5 @@
 .amv-work-area{margin:2rem 0 3rem}.amv-work-title{font-size:clamp(1.25rem,2.5vw,1.85rem);font-weight:750;margin-bottom:.5rem}.amv-work-description{white-space:pre-line;margin-bottom:1rem}.amv-work-gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:1rem;margin:1rem 0}.amv-work-gallery .v2-case-body{padding:1rem}.amv-work-gallery .v2-case-body h4{font-weight:700}.amv-work-gallery .v2-case-body p{font-size:.9rem}.amv-work-gallery .amv-company-card>img{max-height:480px}@media(max-width:600px){.amv-work-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.amv-work-gallery .v2-case-body{padding:.65rem}.amv-work-gallery .amv-company-card>img{max-height:300px}}
 
 .amv-work-subarea{margin:1.5rem 0 2rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.22)}.amv-work-subarea>.amv-work-title{font-size:clamp(1.05rem,2vw,1.4rem)}
+
+.amv-work-gallery.amv-banner-gallery{grid-template-columns:minmax(0,1fr);gap:1.25rem}.amv-banner-gallery .amv-company-card>img{width:100%;height:auto;max-height:none;object-fit:contain}
