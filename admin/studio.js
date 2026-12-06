@@ -652,13 +652,14 @@
   });
 
   /* Projetos: dados e fotos editáveis, rascunhos visíveis só ao administrador. */
-  function renderCompanyPreview(){
+  function previewCompanyMedia(c,w){const pending=imagesPending.get("company|"+c.id+"|"+w.id);return {...w,mediaType:pending?.mediaType||w.mediaType,image:pending?.preview||w.image};}
+ function renderCompanyPreview(){
  const f=$("company-preview-frame"),select=$("company-preview-select");if(!f||!select)return;
  const companies=portfolio.companies||[],selected=select.value;select.replaceChildren(new Option("Página da empresa…",""));
  for(const c of companies)select.add(new Option(c.name||"Nova empresa",c.id));
  if(companies.some(c=>c.id===selected))select.value=selected;
  if(f.getAttribute("src")==="about:blank")f.src="../portfolio.html?studioPreview=1";
- const data={companies:companies.map(c=>({...c,image:imagesPending.get("company|"+c.id+"|logo")?.preview||c.image,works:(c.works||[]).map(w=>({...w,mediaType:imagesPending.get("company|"+c.id+"|"+w.id)?.mediaType||w.mediaType,image:imagesPending.get("company|"+c.id+"|"+w.id)?.preview||w.image}))}))};
+ const data={companies:companies.map(c=>({...c,image:imagesPending.get("company|"+c.id+"|logo")?.preview||c.image,works:(c.works||[]).map(w=>({...previewCompanyMedia(c,w),items:(w.items||[]).map(item=>previewCompanyMedia(c,item))}))}))};
  f.contentWindow?.postMessage({type:"amv-company-preview",data},location.origin);
  }
  $("company-preview-list").onclick=()=>{$("company-preview-select").value="";$("company-preview-frame").src="../portfolio.html?studioPreview=1";};
@@ -674,14 +675,20 @@
  button(host,"+ Nova empresa",()=>{portfolio.companies.push({id:freshId(),name:"",works:[],published:false});change();renderCompanies();});
  const upload=(parent,c,item,label)=>{const key="company|"+c.id+"|"+(item===c?"logo":item.id);const src=imagesPending.get(key)?.preview||(item.image?"../"+item.image:"");if(src){const video=imagesPending.get(key)?.mediaType==="video"||(!imagesPending.has(key)&&(item.mediaType==="video"||/\.(mp4|webm)$/i.test(item.image||"")));const img=document.createElement(video?"video":"img");img.src=src;if(video){img.controls=true;img.preload="metadata";img.playsInline=true;}else img.alt="Prévia";img.className="studio-selected-image";parent.append(img);}
  const wrap=document.createElement("label");wrap.textContent=label;const input=document.createElement("input");input.type="file";input.accept=item===c?"image/jpeg,image/png,image/webp":"image/jpeg,image/png,image/webp,video/mp4,video/webm";wrap.append(input);parent.append(wrap);
- input.onchange=async()=>{try{if(!input.files[0])return;const file=input.files[0],video=item!==c&&["video/mp4","video/webm"].includes(file.type);if(video&&file.size>20*1024*1024)throw Error("Vídeo acima de 20 MB. Comprima o arquivo antes de enviar.");const blob=video?file:await optimizeImage(file);if(!portfolio.companies.includes(c)||(item!==c&&!c.works.includes(item)))return;addPending(key,{kind:"company",id:c.id,itemId:item===c?null:item.id,blob,mediaType:video?"video":"image",extension:video?(file.type==="video/webm"?"webm":"mp4"):"webp"});change();renderCompanies();}catch(e){setStatus(e.message,"error");}};
+ input.onchange=async()=>{try{if(!input.files[0])return;const file=input.files[0],video=item!==c&&["video/mp4","video/webm"].includes(file.type);if(video&&file.size>20*1024*1024)throw Error("Vídeo acima de 20 MB. Comprima o arquivo antes de enviar.");const blob=video?file:await optimizeImage(file);if(!portfolio.companies.includes(c)||(item!==c&&!c.works.some(w=>w===item||(w.items||[]).includes(item))))return;addPending(key,{kind:"company",id:c.id,itemId:item===c?null:item.id,blob,mediaType:video?"video":"image",extension:video?(file.type==="video/webm"?"webm":"mp4"):"webp"});change();renderCompanies();}catch(e){setStatus(e.message,"error");}};
  button(parent,"Remover mídia",()=>{removePending(key);item.image="";item.mediaType="image";change();renderCompanies();});};
  for(const c of portfolio.companies){if(!Array.isArray(c.works))c.works=[];const box=document.createElement("details");box.open=true;const summary=document.createElement("summary");summary.textContent=c.name||"Nova empresa";box.append(summary);host.append(box);
  for(const [key,label] of [["name","Nome"],["category","Segmento"],["description","Sobre a empresa"],["mission","Missão"],["vision","Visão"],["values","Valores"],["contactLabel","Texto do botão de contato"],["contactUrl","Link de contato (HTTPS, mailto: ou tel:)"]])field(box,label,c[key],v=>{c[key]=v;if(key==="name")summary.textContent=v||"Nova empresa";change();},{multiline:["description","mission","vision","values"].includes(key),limit:3000});
  upload(box,c,c,"Logo / imagem da empresa");
  const check=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!c.published;cb.onchange=()=>{c.published=cb.checked;change();};check.append(cb," Publicar empresa");box.append(check);
- button(box,"+ Adicionar trabalho",()=>{c.works.push({id:freshId(),title:"",description:""});change();renderCompanies();});
- for(const w of c.works){const part=document.createElement("div");part.className="studio-editor-items";box.append(part);field(part,"Título do trabalho",w.title,v=>{w.title=v;change();});field(part,"Descrição do trabalho",w.description,v=>{w.description=v;change();},{multiline:true,limit:6000});upload(part,c,w,"Imagem ou vídeo do trabalho (MP4/WebM, até 20 MB)");button(part,"Excluir trabalho",()=>{removePending("company|"+c.id+"|"+w.id);c.works=c.works.filter(x=>x!==w);change();renderCompanies();});}
+ button(box,"+ Criar área de trabalhos",()=>{c.works.push({id:freshId(),title:"",description:"",items:[]});change();renderCompanies();});
+ for(const w of c.works){
+ if(!Array.isArray(w.items)){w.items=[];if(w.image||imagesPending.has("company|"+c.id+"|"+w.id)){const item={id:freshId(),title:"",description:"",image:w.image||"",mediaType:w.mediaType||"image"};const old="company|"+c.id+"|"+w.id,pending=imagesPending.get(old);if(pending){imagesPending.delete(old);pending.itemId=item.id;imagesPending.set("company|"+c.id+"|"+item.id,pending);}w.items.push(item);w.image="";}}
+ const part=document.createElement("details");part.open=true;part.className="studio-editor-items";const heading=document.createElement("summary");heading.textContent=w.title||"Nova área";part.append(heading);box.append(part);
+ field(part,"Título da área",w.title,v=>{w.title=v;heading.textContent=v||"Nova área";change();});field(part,"Descrição geral da área",w.description,v=>{w.description=v;change();},{multiline:true,limit:6000});
+ button(part,"+ Adicionar imagem ou vídeo",()=>{w.items.push({id:freshId(),title:"",description:"",image:""});change();renderCompanies();});
+ for(const [index,item] of w.items.entries()){const panel=document.createElement("div");panel.className="studio-editor-items";part.append(panel);const label=document.createElement("strong");label.textContent="Peça "+(index+1);panel.append(label);field(panel,"Título da peça (opcional)",item.title,v=>{item.title=v;change();});field(panel,"Pequena descrição",item.description,v=>{item.description=v;change();},{multiline:true,limit:1000});upload(panel,c,item,"Imagem ou vídeo (MP4/WebM, até 20 MB)");button(panel,"Excluir peça",()=>{removePending("company|"+c.id+"|"+item.id);w.items=w.items.filter(x=>x!==item);change();renderCompanies();});}
+ button(part,"Excluir área",()=>{if(!confirm("Excluir a área e todas as suas peças?"))return;for(const item of [w,...w.items])removePending("company|"+c.id+"|"+item.id);c.works=c.works.filter(x=>x!==w);change();renderCompanies();});}
  button(box,"Excluir empresa",()=>{if(!confirm("Excluir esta empresa?"))return;for(const key of imagesPending.keys())if(key.startsWith("company|"+c.id+"|"))removePending(key);portfolio.companies=portfolio.companies.filter(x=>x!==c);change();renderCompanies();});}
  }
  function getProject(){return portfolio.projects.find(p=>p.id===projectId)||null;}
@@ -1568,7 +1575,7 @@
           const current=pages.pages[pending.page]&&pages.pages[pending.page][pending.selector];
           if(current&&current.type==="image")current.value=path;
           dirtyPages=true;
-        }else if(pending.kind==="company"){const c=portfolio.companies.find(x=>x.id===pending.id);const item=c&&(pending.itemId?c.works.find(x=>x.id===pending.itemId):c);if(item){item.image=path;item.mediaType=pending.mediaType||"image";dirtyProjects=true;}}else if(pending.kind==="project"){
+        }else if(pending.kind==="company"){const c=portfolio.companies.find(x=>x.id===pending.id);const item=c&&(pending.itemId?c.works.flatMap(w=>[w,...(w.items||[])]).find(x=>x.id===pending.itemId):c);if(item){item.image=path;item.mediaType=pending.mediaType||"image";dirtyProjects=true;}}else if(pending.kind==="project"){
           const p=portfolio.projects.find(item=>item.id===pending.id);
           if(p){p.image=path;dirtyProjects=true;}
         }else if(pending.kind==="gallery" || pending.kind==="step"){
