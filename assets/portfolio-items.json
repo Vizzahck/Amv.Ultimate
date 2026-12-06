@@ -155,18 +155,47 @@
           ]
         },
         {
-          "id": "39c569a5-0cf4-473d-b727-36d8c23d7546",
-          "title": "",
+          "id": "8de52986-6732-458a-8f5f-827a4157aafd",
+          "title": "Midias Offline",
           "description": "",
           "items": [],
-          "subareas": []
-        },
-        {
-          "id": "fe8840b1-8154-43cf-8939-966884c32146",
-          "title": "",
-          "description": "",
-          "items": [],
-          "subareas": []
+          "subareas": [
+            {
+              "id": "f50f4b7b-7261-4c9a-8bdf-a19bd2f075df",
+              "title": "Banners",
+              "description": "",
+              "items": [
+                {
+                  "id": "5f485491-d460-41ae-ab35-5bd91eab903a",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796568665652-qd5yr01b.webp",
+                  "mediaType": "image"
+                },
+                {
+                  "id": "ead5d387-3c03-4190-a3da-1b42d1055d02",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796568668713-erjqj2bi.webp",
+                  "mediaType": "image"
+                },
+                {
+                  "id": "510bac76-37c9-4ff0-81a0-cbc2d93921d5",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796568670974-a5df27w3.webp",
+                  "mediaType": "image"
+                },
+                {
+                  "id": "f77e47fb-1adc-4c93-b68a-11ff10344836",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796568673739-m6bpruhy.webp",
+                  "mediaType": "image"
+                }
+              ]
+            }
+          ]
         }
       ],
       "published": true,
