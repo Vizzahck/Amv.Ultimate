@@ -196,6 +196,35 @@
               ]
             }
           ]
+        },
+        {
+          "id": "00a2aa09-9370-4f81-ab1e-0487fecc8fc2",
+          "title": "Uniforme",
+          "description": "",
+          "items": [
+            {
+              "id": "2c918197-694a-42dc-92e8-be867effc9be",
+              "title": "",
+              "description": "",
+              "image": "assets/uploads/1796568763834-f4fm9dg6.webp",
+              "mediaType": "image"
+            },
+            {
+              "id": "3f90a7f5-7d65-4156-9ffa-22cb3017b940",
+              "title": "",
+              "description": "",
+              "image": "assets/uploads/1796568766498-zi3age3n.webp",
+              "mediaType": "image"
+            },
+            {
+              "id": "b1c95b4a-b8ce-491e-83c8-c8a7bb1b2cf0",
+              "title": "",
+              "description": "",
+              "image": "assets/uploads/1796568768968-al1cxhi5.webp",
+              "mediaType": "image"
+            }
+          ],
+          "subareas": []
         }
       ],
       "published": true,
