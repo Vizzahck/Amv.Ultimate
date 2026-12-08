@@ -24,6 +24,19 @@
         "y": 6,
         "scale": 100
       }
+    },
+    "hero": {
+      "images": {
+        "dark": {
+          "src": "assets/uploads/1796742863185-wmbyghp3.webp",
+          "alt": ""
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      }
     }
   }
 }
