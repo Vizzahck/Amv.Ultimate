@@ -6,3 +6,6 @@
 .amv-work-subarea{margin:1.5rem 0 2rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.22)}.amv-work-subarea>.amv-work-title{font-size:clamp(1.05rem,2vw,1.4rem)}
 
 .amv-work-gallery.amv-banner-gallery{grid-template-columns:minmax(0,1fr);gap:1.25rem}.amv-banner-gallery .amv-company-card>img{width:100%;height:auto;max-height:none;object-fit:contain}
+
+/* Uniformes: peças horizontais em destaque, demais em pares, sem recortes. */
+.amv-work-gallery.amv-uniform-gallery{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:900px;margin-inline:auto;gap:clamp(.65rem,2vw,1.25rem);align-items:start}.amv-uniform-gallery>.amv-wide-piece,.amv-uniform-gallery>.amv-company-card:only-child{grid-column:1/-1}.amv-uniform-gallery .amv-company-card>img{width:100%;height:auto;max-height:none;object-fit:contain}.amv-uniform-gallery .amv-company-card{min-width:0}
