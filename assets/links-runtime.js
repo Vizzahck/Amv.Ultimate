@@ -161,7 +161,7 @@
       maps:[/^https:\/\/maps\.app\.goo\.gl\//i,/^https:\/\/www\.google\.com\/maps\//i]
     };
     for(const anchor of doc.querySelectorAll("a[href],a[data-amv-contact]")){
-      if(anchor.closest("[data-amv-extra-image], [data-amv-extra-contact]"))continue;
+      if(anchor.closest("[data-amv-extra-image], [data-amv-extra-contact], [data-amv-company-contact], #amv-company-detail"))continue;
       let kind=anchor.dataset.amvContact||"";
       const original=anchor.dataset.amvOriginalHref||anchor.getAttribute("href")||"";
       if(!kind)kind=Object.keys(oldDomains).find(k=>oldDomains[k].some(re=>re.test(original)))||"";
@@ -217,7 +217,7 @@
   document.addEventListener("click",event=>{
     if(!cached||!event.target.closest)return;
     const link=event.target.closest("a[href]");
-    if(!link)return;
+    if(!link||link.closest("[data-amv-company-contact], #amv-company-detail"))return;
     const href=link.getAttribute("href")||"";
     if(/^https:\/\/wa\.me\//i.test(href)&&normalizeUrl(cached.contacts&&cached.contacts.whatsapp)){
       assign(link,cached.contacts.whatsapp);
