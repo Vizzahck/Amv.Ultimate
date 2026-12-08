@@ -1,6 +1,28 @@
 (()=>{"use strict";const list=document.getElementById("amv-companies"),detail=document.getElementById("amv-company-detail");if(!list&&!detail)return;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
-const img=(path,alt)=>{if(!(preview&&/^blob:/.test(path||""))&&!/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(path||"")||String(path||"").includes(".."))return null;const n=el("img");n.src=path;n.alt=alt||"";n.loading="lazy";return n;};
+let lightbox=null,lightboxImage=null,lightboxTrigger=null;
+function openLightbox(source){
+  if(!lightbox){
+    lightbox=el("dialog","amv-image-lightbox");
+    lightbox.setAttribute("aria-label","Visualização ampliada da imagem");
+    const close=el("button","amv-image-lightbox-close","×");
+    close.type="button";close.setAttribute("aria-label","Fechar imagem");close.autofocus=true;
+    lightboxImage=el("img","amv-image-lightbox-photo");
+    close.addEventListener("click",()=>lightbox.close());
+    lightbox.addEventListener("click",event=>{if(event.target===lightbox)lightbox.close();});
+    lightbox.addEventListener("close",()=>{
+      document.documentElement.classList.remove("amv-image-lightbox-open");
+      lightboxImage.removeAttribute("src");
+      if(lightboxTrigger?.isConnected)lightboxTrigger.focus({preventScroll:true});
+      lightboxTrigger=null;
+    });
+    lightbox.append(lightboxImage,close);document.body.append(lightbox);
+  }
+  if(lightbox.open)return;
+  lightboxTrigger=source;lightboxImage.src=source.currentSrc||source.src;lightboxImage.alt=source.alt||"Imagem do portfólio";
+  lightbox.showModal();document.documentElement.classList.add("amv-image-lightbox-open");
+}
+const img=(path,alt)=>{if(!(preview&&/^blob:/.test(path||""))&&!/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(path||"")||String(path||"").includes(".."))return null;const n=el("img");n.src=path;n.alt=alt||"";n.loading="lazy";n.classList.add("amv-image-zoomable");n.tabIndex=0;n.setAttribute("role","button");n.setAttribute("aria-label","Ampliar imagem"+(alt?": "+alt:""));n.setAttribute("aria-haspopup","dialog");n.addEventListener("click",()=>openLightbox(n));n.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openLightbox(n);}});return n;};
 const media=(w)=>{const path=w.image||"";if(w.mediaType!=="video"&&!/\.(mp4|webm)$/i.test(path))return img(path,w.title);if(!(preview&&/^blob:/.test(path))&&(!/^assets\/[\w./-]+\.(mp4|webm)$/i.test(path)||path.includes("..")))return null;const wrap=el("div","amv-company-video"),v=el("video");v.controls=true;v.playsInline=true;v.preload="metadata";v.setAttribute("aria-label",w.title||"Vídeo do trabalho");const fitVideo=()=>{if(v.videoWidth>0&&v.videoHeight>0){wrap.style.setProperty("--amv-video-ratio",v.videoWidth+" / "+v.videoHeight);wrap.closest(".amv-uniform-gallery")&&wrap.parentElement?.classList.toggle("amv-wide-piece",v.videoWidth/v.videoHeight>=1.3);}};v.addEventListener("loadedmetadata",fitVideo);v.addEventListener("resize",fitVideo);wrap.append(v);v.src=path;if(v.readyState>=1)fitVideo();return wrap;};
 const link=(url,label)=>{const a=el("a","v2-button",label);a.href=url;return a;};
 const preview=window.parent!==window&&new URLSearchParams(location.search).get("studioPreview")==="1";function render(data){const companies=(Array.isArray(data.companies)?data.companies:[]).filter(c=>preview||c.published&&c.name);
