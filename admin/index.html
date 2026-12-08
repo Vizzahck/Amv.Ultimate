@@ -10,10 +10,10 @@
   <title>Studio AMV | Administração visual</title>
   <link rel="icon" href="../assets/favicon.png">
   <link rel="stylesheet" href="./studio.css?v=7">
-  <script defer src="../assets/cms-runtime.js?v=2"></script>
+  <script defer src="../assets/cms-runtime.js?v=3"></script>
   <script defer src="../assets/brand-runtime.js?v=1"></script>
   <script defer src="../assets/links-runtime.js?v=1"></script>
-  <script defer src="./studio.js?v=14"></script>
+  <script defer src="./studio.js?v=15"></script>
 </head>
 <body>
   <div class="studio-shell">
@@ -63,6 +63,15 @@
               <option value="equipe.html">Equipe</option>
               <option value="privacidade.html">Privacidade</option>
             </select>
+            <details class="studio-brand-editor" open>
+              <summary><span>Arquivos da página</span><small>Adicionar fotos, vídeos e documentos</small></summary>
+              <div class="studio-brand-editor-body">
+                <p class="studio-tip">Adicione arquivos novos à página selecionada. Aparecem em uma seção ao final do conteúdo. Os arquivos publicados ficam acessíveis publicamente; não envie documentos confidenciais.</p>
+                <label for="page-files-upload">Enviar arquivos (até 20 MB cada)</label>
+                <input id="page-files-upload" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.pdf,.docx,.xlsx,.pptx,.txt,.zip">
+                <div id="page-files-list" class="studio-editor-items"></div>
+              </div>
+            </details>
             <details id="brand-editor" class="studio-brand-editor" open>
               <summary><span>Identidade visual</span><small>Logos, sublogos e alinhamento</small></summary>
               <div class="studio-brand-editor-body">

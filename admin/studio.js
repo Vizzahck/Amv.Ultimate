@@ -105,7 +105,7 @@
     ]);
     const p=JSON.parse(decodeUTF8(pageFile.content));
     const q=JSON.parse(decodeUTF8(portfolioFile.content));
-    pages={version:1,pages:p&&p.pages&&typeof p.pages==="object"?p.pages:{}};
+    pages={version:1,pages:p&&p.pages&&typeof p.pages==="object"?p.pages:{},attachments:p&&p.attachments&&typeof p.attachments==="object"?p.attachments:{}};
     portfolio={version:1,projects:Array.isArray(q.projects)?q.projects:[],companies:Array.isArray(q.companies)?q.companies:[]}; renderCompanies();
     const t=JSON.parse(decodeUTF8(teamFile.content));
     team={version:1,areas:Array.isArray(t.areas)?t.areas:[]};
@@ -126,6 +126,7 @@
     lastSavedFiles=[];
     for(const image of imagesPending.values())URL.revokeObjectURL(image.preview);
     imagesPending.clear();
+    renderPageFiles();
     updatePublish();
   }
   $("login-form").addEventListener("submit",async event=>{
@@ -486,6 +487,7 @@
     doc.head.append(style);
     // A prévia mostra os dados do GitHub e todas as mudanças não publicadas.
     CMS.applyToDocument(doc,pages,activePage);
+    refreshPageFilesPreview();
     BRAND.applyToDocument(doc,brands);
     applyLinksPreview();
     installBrandGrid(doc);
@@ -550,6 +552,7 @@
           return;
         }
       }
+      if(event.target.closest("[data-amv-page-attachments]")){if(event.target.closest("a"))event.preventDefault();return;}
       if(event.target.closest("#amv-intro,#amv-assistant,.amv-search-backdrop"))return;
       const main=event.target.closest("main#conteudo,main.privacy-main,footer");
       if(!main)return;
@@ -589,6 +592,7 @@
   });
   select.addEventListener("change",()=>{
     activePage=select.value;
+    renderPageFiles();
     clearSelection();
     draggingBrand=null;
     frame.src="../"+activePage+"?cmsPreview="+Date.now();
@@ -625,6 +629,10 @@
     imagesPending.set(key,image);
     updatePublish();
   }
+  function pageFiles(key=activePage){return Array.isArray(pages.attachments?.[key])?pages.attachments[key]:[];}
+  function refreshPageFilesPreview(){const doc=frame.contentDocument;if(doc?.body&&CMS.pageKey(doc)===activePage)CMS.renderAttachments(doc,pages,activePage,item=>imagesPending.get("pageFile|"+item.id)?.preview);}
+  function renderPageFiles(){const host=$("page-files-list");host.replaceChildren();const key=activePage,items=pageFiles(key);if(!items.length){const p=document.createElement("p");p.className="studio-muted";p.textContent="Nenhum arquivo adicional nesta página.";host.append(p);}items.forEach((item,index)=>{const card=document.createElement("article");card.className="studio-media-item";const name=document.createElement("strong");name.textContent=item.filename||"Arquivo";card.append(name);field(card,"Título",item.title,v=>{item.title=v;changed("pages");refreshPageFilesPreview();},{limit:130});field(card,"Descrição (opcional)",item.description,v=>{item.description=v;changed("pages");refreshPageFilesPreview();},{limit:400,multiline:true});const pending=imagesPending.get("pageFile|"+item.id);if(pending||item.path){const a=document.createElement("a");a.href=pending?.preview||"../"+item.path;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Abrir arquivo ↗";card.append(a);}const refresh=()=>{changed("pages");renderPageFiles();refreshPageFilesPreview();};mediaControls(card,()=>{[items[index-1],items[index]]=[items[index],items[index-1]];refresh();},()=>{[items[index+1],items[index]]=[items[index],items[index+1]];refresh();},()=>{if(!confirm("Remover este arquivo da página? O arquivo já publicado poderá continuar no repositório."))return;removePending("pageFile|"+item.id);items.splice(index,1);refresh();},index===0,index===items.length-1);host.append(card);});}
+  $("page-files-upload").addEventListener("change",event=>{if(busy||!token)return;const key=activePage,files=Array.from(event.target.files);event.target.value="";if(!files.length)return;if(!pages.attachments)pages.attachments={};if(!Array.isArray(pages.attachments[key]))pages.attachments[key]=[];const items=pages.attachments[key];let added=0,skipped=0;for(const file of files){const extension=(file.name.split(".").pop()||"").toLowerCase();if(!/^(jpe?g|png|webp|gif|mp4|webm|pdf|docx|xlsx|pptx|txt|zip)$/.test(extension)||!file.size||file.size>20*1024*1024||items.length>=50){skipped++;continue;}const item={id:freshId(),filename:file.name.slice(0,200),title:file.name.replace(/\.[^.]+$/,"").slice(0,130),description:"",extension,path:""};items.push(item);addPending("pageFile|"+item.id,{kind:"pageFile",page:key,id:item.id,extension,blob:file});added++;}if(added){changed("pages");renderPageFiles();refreshPageFilesPreview();}setStatus(added+" arquivo(s) adicionado(s). "+(skipped?skipped+" ignorado(s): formato, tamanho ou limite de 50 por página. ":"")+"Publique para salvar no site.",added?"info":"error");});
   $("replace-image").addEventListener("change",async event=>{
     if(!selected||selected.type!=="image"||!event.target.files.length)return;
     const target=selected;
@@ -1464,6 +1472,7 @@
       $(id).classList.toggle("is-active",active);
       $(id).setAttribute("aria-selected",String(active));
     }
+    if(isPages){renderPageFiles();refreshPageFilesPreview();}
     if(isTeam){renderTeamAreas();renderTeamList();renderTeamPreview();}
     if(isProjects){$("preview-title").textContent="Prévia ao vivo · Portfólio";renderProjectList();renderProjectPreview();}
     if(isLinks){
@@ -1575,11 +1584,12 @@
       // Primeiro as fotos, depois os arquivos JSON que fazem referência a elas.
       const currentImages=Array.from(imagesPending.entries());
       for(const [key,pending] of currentImages){
-        setStatus("Enviando imagens ao GitHub...");
+        setStatus("Enviando arquivos ao GitHub...");
         const filename=Date.now()+"-"+Math.random().toString(36).slice(2,10)+"."+(pending.extension||"webp");
         const path="assets/uploads/"+filename;
         await writeFile(path,new Uint8Array(await pending.blob.arrayBuffer()),"cms: adicionar imagem "+filename);
-        if(pending.kind==="page"){
+        if(pending.kind==="pageFile"){const item=pageFiles(pending.page).find(x=>x.id===pending.id);if(item){item.path=path;dirtyPages=true;}}
+        else if(pending.kind==="page"){
           const current=pages.pages[pending.page]&&pages.pages[pending.page][pending.selector];
           if(current&&current.type==="image")current.value=path;
           dirtyPages=true;
@@ -1641,7 +1651,7 @@
       setStatus("Arquivos gravados e conferidos no GitHub. A publicação pelo Pages pode levar alguns instantes.","success");
       publicationMessage("✓ Salvo no GitHub. O site público pode estar atualizando. Clique em Verificar site ↻ para confirmar a publicação.","warning");
       renderProjectList();renderProjectPreview();renderGallery();renderSteps();
-      renderTeamList();renderTeamPreview();renderBrandEditor();renderLinksEditor();
+      renderTeamList();renderTeamPreview();renderBrandEditor();renderLinksEditor();renderPageFiles();
       clearSelection();
       frame.src="../"+activePage+"?cmsPreview="+Date.now();
     }catch(err){

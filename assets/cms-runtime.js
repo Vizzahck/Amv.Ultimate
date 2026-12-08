@@ -63,10 +63,40 @@
     }
     return count;
   }
-  window.AMVCMS={sanitizeHTML,safeImage,pageKey,pathFor,applyToDocument};
+  function renderAttachments(doc,data,key=pageKey(doc),previewFor){
+    const main=doc.querySelector("main#conteudo,main.privacy-main");
+    if(!main)return;
+    main.querySelector("[data-amv-page-attachments]")?.remove();
+    const items=data?.attachments?.[key];
+    if(!Array.isArray(items)||!items.length)return;
+    const section=doc.createElement("section");section.dataset.amvPageAttachments="1";section.className="amv-page-attachments";
+    const heading=doc.createElement("h2");heading.textContent="Arquivos e mídias";section.append(heading);
+    const grid=doc.createElement("div");grid.className="amv-page-files-grid";section.append(grid);
+    const add=(parent,tag,text)=>{const node=doc.createElement(tag);node.textContent=text||"";parent.append(node);return node;};
+    for(const item of items.slice(0,50)){
+      if(!item||typeof item!=="object")continue;
+      const ext=String(item.extension||"").toLowerCase();
+      if(!/^(jpe?g|png|webp|gif|mp4|webm|pdf|docx|xlsx|pptx|txt|zip)$/.test(ext))continue;
+      const blob=typeof previewFor==="function"?previewFor(item):"";
+      const validPath=typeof item.path==="string"&&/^assets\/uploads\/[a-z0-9-]+\.(jpe?g|png|webp|gif|mp4|webm|pdf|docx|xlsx|pptx|txt|zip)$/i.test(item.path)&&item.path.toLowerCase().endsWith("."+ext);
+      const src=typeof blob==="string"&&blob.startsWith("blob:")?blob:validPath?item.path:"";
+      if(!src)continue;
+      const card=doc.createElement("article");card.className="amv-page-file-card";
+      const title=String(item.title||item.filename||"Arquivo").slice(0,130);
+      if(/^(jpe?g|png|webp|gif)$/.test(ext)){const image=doc.createElement("img");image.src=src;image.alt=title;image.loading="lazy";card.append(image);}
+      else if(/^(mp4|webm)$/.test(ext)){const video=doc.createElement("video");video.src=src;video.controls=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-label",title);card.append(video);}
+      const body=doc.createElement("div");body.className="amv-page-file-body";card.append(body);add(body,"h3",title);
+      if(item.description)add(body,"p",String(item.description).slice(0,400));
+      const a=add(body,"a","Baixar arquivo · "+ext.toUpperCase());a.href=src;a.download=String(item.filename||("arquivo."+ext)).slice(0,200);a.className="v2-button";grid.append(card);
+    }
+    if(!grid.children.length)return;
+    if(!doc.getElementById("amv-page-files-style")){const style=doc.createElement("style");style.id="amv-page-files-style";style.textContent=".amv-page-attachments{width:min(100% - 2rem,1100px);margin:3rem auto;padding:1rem 0}.amv-page-attachments>h2{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin-bottom:1.25rem}.amv-page-files-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem;align-items:start}.amv-page-file-card{border:1px solid rgba(128,128,128,.3);border-radius:16px;overflow:hidden;background:rgba(128,128,128,.05);min-width:0}.amv-page-file-card>img,.amv-page-file-card>video{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}.amv-page-file-body{padding:1rem;overflow-wrap:anywhere}.amv-page-file-body h3{font-weight:750;font-size:1.05rem}.amv-page-file-body p{white-space:pre-line;margin:.5rem 0}.amv-page-file-body a{margin-top:.8rem;white-space:normal;max-width:100%}";doc.head.append(style);}
+    main.append(section);
+  }
+  window.AMVCMS={sanitizeHTML,safeImage,pageKey,pathFor,applyToDocument,renderAttachments};
   if(document.documentElement.hasAttribute("data-amv-cms-admin")||new URLSearchParams(location.search).has("cmsPreview"))return;
   if(!document.querySelector("main#conteudo,main.privacy-main"))return;
   fetch("assets/content-overrides.json",{cache:"no-store"}).then(r=>r.ok?r.json():null)
-    .then(data=>data&&applyToDocument(document,data,PAGE))
+    .then(data=>{if(data){applyToDocument(document,data,PAGE);renderAttachments(document,data,PAGE);}})
     .catch(()=>{});
 })();
