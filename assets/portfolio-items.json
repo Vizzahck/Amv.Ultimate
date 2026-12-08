@@ -14,7 +14,7 @@
           "subareas": [
             {
               "id": "4fb5e676-7548-4834-a963-7d79041657e6",
-              "title": "Posts Para Feed ",
+              "title": "Posts Para Feed / Reels",
               "description": "",
               "items": [
                 {
@@ -107,6 +107,27 @@
                   "description": "",
                   "image": "assets/uploads/1796568430024-bb3ndx32.webp",
                   "mediaType": "image"
+                },
+                {
+                  "id": "63d492db-d3a3-4cee-a846-f6a96e934f70",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796766073985-a36qvgpw.mp4",
+                  "mediaType": "video"
+                },
+                {
+                  "id": "8ea21709-607f-4887-87a3-af16e00b3b00",
+                  "title": "",
+                  "description": "",
+                  "image": "assets/uploads/1796766080315-n2f10puh.mp4",
+                  "mediaType": "video"
+                },
+                {
+                  "id": "0bff22d2-672b-4a68-837a-f91959409fd1",
+                  "title": "Vídeo Convite- projeto integrador",
+                  "description": "",
+                  "image": "assets/uploads/1796766086669-c0fzfi3b.mp4",
+                  "mediaType": "video"
                 }
               ]
             },
