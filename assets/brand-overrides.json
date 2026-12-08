@@ -37,6 +37,19 @@
         "y": 0,
         "scale": 100
       }
+    },
+    "header": {
+      "images": {
+        "dark": {
+          "src": "assets/uploads/1796742876962-cjv0wnxx.webp",
+          "alt": ""
+        }
+      },
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "scale": 100
+      }
     }
   }
 }
