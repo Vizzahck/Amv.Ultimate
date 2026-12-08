@@ -9,3 +9,6 @@
 
 /* Uniformes: peças horizontais em destaque, demais em pares, sem recortes. */
 .amv-work-gallery.amv-uniform-gallery{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:900px;margin-inline:auto;gap:clamp(.65rem,2vw,1.25rem);align-items:start}.amv-uniform-gallery>.amv-wide-piece,.amv-uniform-gallery>.amv-company-card:only-child{grid-column:1/-1}.amv-uniform-gallery .amv-company-card>img{width:100%;height:auto;max-height:none;object-fit:contain}.amv-uniform-gallery .amv-company-card{min-width:0}
+
+/* Contato da empresa: bloco independente, visível também no celular. */
+#amv-company-detail>.amv-company-contact{display:flex;align-items:center;justify-content:flex-start;margin:1rem 0 2rem;position:relative}#amv-company-detail .amv-company-contact-button{display:inline-flex!important;align-items:center;justify-content:center;visibility:visible;opacity:1;max-width:100%;box-sizing:border-box;min-height:48px;white-space:normal;text-align:center;padding:14px 20px;border-radius:12px;background:#ff9c48;color:#102c47;font-size:1rem;font-weight:800;text-decoration:none}#amv-company-detail .amv-company-contact-button:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(max-width:600px){#amv-company-detail .amv-company-contact-button{width:100%}}
