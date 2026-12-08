@@ -10,7 +10,12 @@
       }
     },
     "footer": {
-      "images": {},
+      "images": {
+        "dark": {
+          "src": "assets/uploads/1796742897735-yd2dj38t.webp",
+          "alt": ""
+        }
+      },
       "layout": {
         "x": -7,
         "y": 6,
