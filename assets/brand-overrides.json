@@ -33,13 +33,13 @@
     "hero": {
       "images": {
         "dark": {
-          "src": "assets/uploads/1796742863185-wmbyghp3.webp",
+          "src": "assets/uploads/1796775980726-xdykhu2f.webp",
           "alt": ""
         }
       },
       "layout": {
-        "x": 0,
-        "y": 0,
+        "x": 3,
+        "y": -8,
         "scale": 100
       }
     },
